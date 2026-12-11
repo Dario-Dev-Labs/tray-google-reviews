@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development. Never commit the real file.
+GMB_CLIENT_ID="your-client-id.apps.googleusercontent.com"
+GMB_CLIENT_SECRET="your-client-secret"
+GMB_REFRESH_TOKEN="your-refresh-token"
+GMB_LOCATION_ID="0000000000000000000"
+GMB_ACCOUNT_ID="000000000000000000000"
+ADMIN_TOKEN="a-long-random-string"
