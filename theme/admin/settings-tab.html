@@ -1,0 +1,526 @@
+{# 1) Add <li>Avaliações do Google</li> to the left menu. 2) Paste this block at the SAME position among the .tab-show blocks (tabs are matched by index). #}
+<!-- Avaliações do Google -->
+<div class="tab-show" id="tab-gmb-reviews">
+    <div class="tab-header">
+        <div class="title-col">Avaliações do Google</div>
+        <div class="msg">Configure a exibição, regras de filtragem, cores e visualize em tempo real como o carrossel ficará na página inicial da loja.</div>
+    </div>
+
+    <div class="tab-content">
+        <div class="box-section mb-0">
+            <div class="title flex justify-between align-center">
+                <span>Exibir Avaliações do Google na Página Inicial</span>
+                <label class="check-drag">
+                    <input type="checkbox" name="gmb_reviews_ativo" class="gmb-preview-trigger" value="1">
+                    <span class="icon"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        #tab-gmb-reviews .gmb-cfg-card {
+            border: 1px solid #f1f1f1;
+            border-radius: 8px;
+            padding: 18px 20px;
+            margin-top: 16px;
+            background: #ffffff;
+        }
+        #tab-gmb-reviews .gmb-cfg-card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0871E0;
+            margin-bottom: 14px;
+        }
+        #tab-gmb-reviews .gmb-cfg-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-top: 1px solid #f3f5f7;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0871E0;
+        }
+        #tab-gmb-reviews .gmb-cfg-toggle-row:first-of-type {
+            border-top: none;
+            padding-top: 2px;
+        }
+        #tab-gmb-reviews .gmb-cfg-toggle-row:last-of-type {
+            padding-bottom: 2px;
+        }
+        #tab-gmb-reviews .gmb-cfg-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 20px;
+        }
+        #tab-gmb-reviews .gmb-cfg-grid-2 .input-area,
+        #tab-gmb-reviews .gmb-cfg-grid-2 .item {
+            margin: 0 !important;
+        }
+        #tab-gmb-reviews .gmb-cfg-details {
+            border: 1px solid #f1f1f1;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-top: 16px;
+            background: #fafbfc;
+        }
+        #tab-gmb-reviews .gmb-cfg-details summary {
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0871E0;
+            outline: none;
+        }
+        #tab-gmb-reviews .gmb-cfg-details[open] summary {
+            margin-bottom: 14px;
+        }
+        @media (max-width: 767px) {
+            #tab-gmb-reviews .gmb-cfg-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Switches minimalistas no padrão do tema -->
+    <div class="gmb-cfg-card">
+        <div class="gmb-cfg-card-title">Elementos Visuais</div>
+
+        <div class="gmb-cfg-toggle-row">
+            <span>Exibir cabeçalho (nota média e total)</span>
+            <label class="check-drag">
+                <input type="checkbox" name="gmb_reviews_exibir_cabecalho" class="gmb-preview-trigger" value="1">
+                <span class="icon"></span>
+            </label>
+        </div>
+
+        <div class="gmb-cfg-toggle-row">
+            <span>Exibir selo azul de verificado</span>
+            <label class="check-drag">
+                <input type="checkbox" name="gmb_reviews_exibir_selo_verificado" class="gmb-preview-trigger" value="1">
+                <span class="icon"></span>
+            </label>
+        </div>
+
+        <div class="gmb-cfg-toggle-row">
+            <span>Exibir botão "Avaliar" ao lado da nota</span>
+            <label class="check-drag">
+                <input type="checkbox" name="gmb_reviews_exibir_botao_avaliar" class="gmb-preview-trigger" value="1">
+                <span class="icon"></span>
+            </label>
+        </div>
+
+        <div class="gmb-cfg-toggle-row">
+            <span>Permitir que o visitante filtre (Tudo / Fotos e vídeos / Apenas texto)</span>
+            <label class="check-drag">
+                <input type="checkbox" name="gmb_reviews_exibir_filtro_midia" class="gmb-preview-trigger" value="1">
+                <span class="icon"></span>
+            </label>
+        </div>
+
+        <div class="gmb-cfg-toggle-row">
+            <span>Exibir resposta do proprietário no modal "Leia mais"</span>
+            <label class="check-drag">
+                <input type="checkbox" name="gmb_reviews_exibir_resposta" class="gmb-preview-trigger" value="1">
+                <span class="icon"></span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Filtros unificados -->
+    <div class="gmb-cfg-card">
+        <div class="gmb-cfg-card-title">Filtros e Ordenação</div>
+
+        <div class="gmb-cfg-grid-2">
+            <label class="input-area">
+                <span class="name">Quais avaliações mostrar?</span>
+                <select class="select-input gmb-preview-trigger" name="gmb_reviews_filtro_conteudo">
+                    <option value="com_texto_e_midia">Com comentário (texto + fotos/vídeos)</option>
+                    <option value="somente_fotos">Apenas com fotos ou vídeos</option>
+                    <option value="somente_texto">Apenas texto (sem fotos ou vídeos)</option>
+                    <option value="todas">Todas (incluir notas sem comentário)</option>
+                </select>
+            </label>
+
+            <label class="input-area">
+                <span class="name">Exibição das fotos/vídeos</span>
+                <select class="select-input gmb-preview-trigger" name="gmb_reviews_modo_midia">
+                    <option value="cards_e_modal">Nos cards e no modal</option>
+                    <option value="somente_modal">Apenas no modal "Leia mais"</option>
+                    <option value="ocultar">Ocultar mídias</option>
+                </select>
+            </label>
+
+            <label class="input-area">
+                <span class="name">Nota mínima</span>
+                <select class="select-input gmb-preview-trigger" name="gmb_reviews_nota_minima">
+                    <option value="1">Todas as notas</option>
+                    <option value="3">3 estrelas ou mais</option>
+                    <option value="4">4 estrelas ou mais</option>
+                    <option value="5">Apenas 5 estrelas</option>
+                </select>
+            </label>
+
+            <label class="input-area">
+                <span class="name">Ordenação</span>
+                <select class="select-input gmb-preview-trigger" name="gmb_reviews_ordenacao">
+                    <option value="recent">Mais recentes primeiro</option>
+                    <option value="photos_first">Com fotos/vídeos primeiro</option>
+                    <option value="rating">Maior nota primeiro</option>
+                    <option value="random">Aleatório</option>
+                </select>
+            </label>
+
+            <label class="input-area">
+                <span class="name">Máximo de avaliações (0 = Todas)</span>
+                <input type="number" class="input gmb-preview-trigger" name="gmb_reviews_limite" min="0" placeholder="0">
+            </label>
+
+            <label class="input-area">
+                <span class="name">Excluir palavras (vírgula)</span>
+                <input type="text" class="input gmb-preview-trigger" name="gmb_reviews_palavras_excluidas" placeholder="palavra1, palavra2">
+            </label>
+        </div>
+    </div>
+
+    <!-- Links e Avançado -->
+    <div class="gmb-cfg-card">
+        <div class="gmb-cfg-card-title">Link de Avaliação</div>
+        <label class="input-area mb-0">
+            <span class="name">Link direto para o cliente avaliar no Google</span>
+            <input type="text" class="input gmb-preview-trigger" name="gmb_reviews_link_avaliar" placeholder="https://g.page/r/.../review">
+            <span class="help-text">No Google (logado como dono), pesquise sua empresa -> "Pedir avaliações" e cole aqui o link curto.</span>
+        </label>
+    </div>
+
+    <details class="gmb-cfg-details">
+        <summary>Configurações avançadas (URL do Worker e Link do Perfil)</summary>
+        <div class="gmb-cfg-grid-2">
+            <label class="input-area">
+                <span class="name">Link do Perfil no Google (cabeçalho)</span>
+                <input type="text" class="input gmb-preview-trigger" name="gmb_reviews_link_perfil" placeholder="https://www.google.com/maps/...">
+            </label>
+            <label class="input-area">
+                <span class="name">URL da API do Worker</span>
+                <input type="text" class="input gmb-preview-trigger" name="gmb_reviews_worker_url" placeholder="https://your-worker.your-subdomain.workers.dev/reviews">
+            </label>
+        </div>
+    </details>
+
+    <!-- Cores em 2 colunas compactas -->
+    <div class="gmb-cfg-card list-colors" style="margin: 16px 0 0;">
+        <div class="gmb-cfg-card-title">Cores</div>
+        <div class="gmb-cfg-grid-2">
+            <div class="item color_primary">
+                <div class="text-color">Fundo da seção</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #ffffff;"></i></span>
+                    <input name="gmb_reviews_cor_fundo_secao" class="gmb-color-input" placeholder="#ffffff" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Fundo do card</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #f8f9fa;"></i></span>
+                    <input name="gmb_reviews_cor_fundo_card" class="gmb-color-input" placeholder="#f8f9fa" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Borda do card</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #eeeeee;"></i></span>
+                    <input name="gmb_reviews_cor_borda_card" class="gmb-color-input" placeholder="#eeeeee" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Nome do cliente</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #111111;"></i></span>
+                    <input name="gmb_reviews_cor_texto_nome" class="gmb-color-input" placeholder="#111111" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Data ("há X dias")</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #777777;"></i></span>
+                    <input name="gmb_reviews_cor_texto_data" class="gmb-color-input" placeholder="#777777" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Texto do comentário</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #222222;"></i></span>
+                    <input name="gmb_reviews_cor_texto_comentario" class="gmb-color-input" placeholder="#222222" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">Estrelas</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #fbbc05;"></i></span>
+                    <input name="gmb_reviews_cor_estrelas" class="gmb-color-input" placeholder="#fbbc05" type="text">
+                </div>
+            </div>
+
+            <div class="item color_primary">
+                <div class="text-color">"Leia mais" e destaques</div>
+                <div class="colorpicker-theme">
+                    <span class="input-group-addon"><i style="background: #1976d2;"></i></span>
+                    <input name="gmb_reviews_cor_link" class="gmb-color-input" placeholder="#1976d2" type="text">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview ao vivo no DevRocket -->
+    <div class="content-section">
+        <div class="box-section" style="border: 1px solid #d9e6f7; background: #fcfdff;">
+            <div class="flex justify-between align-center" style="margin-bottom: 12px;">
+                <div>
+                    <div class="title" style="margin-bottom: 2px;">Preview em Tempo Real (Como ficará na Loja)</div>
+                    <div id="gmb-preview-status" style="font-size: 12px; color: #707070;">Aguardando carregamento...</div>
+                </div>
+                <button type="button" id="btn-gmb-refresh-preview" class="btn-devrocket" style="height: 32px; padding: 0 14px;">Atualizar Preview</button>
+            </div>
+
+            <style>
+                #gmb-reviews-live-preview {
+                    border-radius: 10px;
+                    padding: 24px 18px;
+                    border: 1px solid #e6e6e6;
+                    transition: background-color 0.2s ease;
+                }
+                #gmb-reviews-live-preview .gmb-pv-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    margin-bottom: 14px;
+                    flex-wrap: wrap;
+                }
+                #gmb-reviews-live-preview .gmb-pv-rate-btn {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #e8f0fe;
+                    color: #1967d2;
+                    border: 1px solid #d2e3fc;
+                    border-radius: 999px;
+                    padding: 5px 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    text-decoration: none;
+                }
+                #gmb-reviews-live-preview .gmb-pv-filters {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    margin-bottom: 18px;
+                    flex-wrap: wrap;
+                }
+                #gmb-reviews-live-preview .gmb-pv-filter-btn {
+                    border: 1px solid #dadce0;
+                    background: #ffffff;
+                    color: #3c4043;
+                    border-radius: 999px;
+                    padding: 5px 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    cursor: pointer;
+                }
+                #gmb-reviews-live-preview .gmb-pv-filter-btn.active {
+                    background: #e8f0fe;
+                    color: #1967d2;
+                    border-color: #d2e3fc;
+                }
+                #gmb-reviews-live-preview .gmb-pv-score {
+                    font-size: 22px;
+                    font-weight: 700;
+                    color: #111111;
+                }
+                #gmb-reviews-live-preview .gmb-pv-total {
+                    font-size: 13px;
+                    color: #777777;
+                }
+                #gmb-reviews-live-preview .gmb-pv-carousel-wrap {
+                    position: relative;
+                    padding: 0 34px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-grid {
+                    display: grid;
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                    gap: 12px;
+                    align-items: stretch;
+                }
+                #gmb-reviews-live-preview .gmb-pv-card {
+                    border-radius: 12px;
+                    padding: 16px;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+                    display: flex;
+                    flex-direction: column;
+                    min-height: 200px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-card-top {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 10px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-avatar {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    flex-shrink: 0;
+                }
+                #gmb-reviews-live-preview .gmb-pv-avatar-fallback {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #ffffff;
+                    font-weight: 700;
+                    font-size: 15px;
+                    flex-shrink: 0;
+                }
+                #gmb-reviews-live-preview .gmb-pv-author-line {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    font-size: 13px;
+                    font-weight: 700;
+                    line-height: 1.2;
+                }
+                #gmb-reviews-live-preview .gmb-pv-date {
+                    font-size: 11px;
+                    margin-top: 2px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-stars {
+                    display: flex;
+                    gap: 2px;
+                    margin-bottom: 8px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-comment {
+                    font-size: 12.5px;
+                    line-height: 1.45;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 10;
+                    line-clamp: 10;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+                #gmb-reviews-live-preview .gmb-pv-card.gmb-pv-has-media .gmb-pv-comment {
+                    -webkit-line-clamp: 4;
+                    line-clamp: 4;
+                }
+                #gmb-reviews-live-preview .gmb-pv-readmore {
+                    font-size: 12px;
+                    font-weight: 600;
+                    margin-top: 6px;
+                    cursor: pointer;
+                    display: inline-block;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media {
+                    display: grid;
+                    gap: 4px;
+                    margin-top: auto;
+                    padding-top: 10px;
+                    border-radius: 8px;
+                    overflow: hidden;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media.gmb-pv-media-1 {
+                    grid-template-columns: 1fr;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media.gmb-pv-media-2 {
+                    grid-template-columns: 1fr 1fr;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media.gmb-pv-media-3 {
+                    grid-template-columns: 1.35fr 1fr;
+                    grid-template-rows: 68px 68px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media-item {
+                    position: relative;
+                    overflow: hidden;
+                    border-radius: 6px;
+                    background: #e9ecef;
+                    height: 125px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media.gmb-pv-media-3 .gmb-pv-media-item {
+                    height: 100%;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media.gmb-pv-media-3 .gmb-pv-media-item:first-child {
+                    grid-row: span 2;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media-item img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                }
+                #gmb-reviews-live-preview .gmb-pv-media-badge {
+                    position: absolute;
+                    inset: 0;
+                    background: rgba(0, 0, 0, 0.48);
+                    color: #ffffff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 14px;
+                    font-weight: 700;
+                }
+                #gmb-reviews-live-preview .gmb-pv-nav {
+                    position: absolute;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 28px;
+                    height: 28px;
+                    border-radius: 50%;
+                    border: none;
+                    background: rgba(0, 0, 0, 0.55);
+                    color: #ffffff;
+                    font-size: 16px;
+                    line-height: 28px;
+                    text-align: center;
+                    cursor: pointer;
+                }
+                #gmb-reviews-live-preview .gmb-pv-prev {
+                    left: 0;
+                }
+                #gmb-reviews-live-preview .gmb-pv-next {
+                    right: 0;
+                }
+                #gmb-reviews-live-preview .gmb-pv-dots {
+                    display: flex;
+                    justify-content: center;
+                    gap: 6px;
+                    margin-top: 14px;
+                }
+                #gmb-reviews-live-preview .gmb-pv-dot {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    background: #cccccc;
+                    cursor: pointer;
+                }
+                #gmb-reviews-live-preview .gmb-pv-dot.active {
+                    background: #333333;
+                }
+                @media (max-width: 960px) {
+                    #gmb-reviews-live-preview .gmb-pv-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                    }
+                }
+            </style>
+
+            <div id="gmb-reviews-live-preview"></div>
+        </div>
+    </div>
+</div>

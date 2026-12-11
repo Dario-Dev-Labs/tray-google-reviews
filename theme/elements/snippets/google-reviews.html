@@ -1,0 +1,1217 @@
+{% set rf_worker_url = settings.gmb_reviews_worker_url | default('https://your-worker.your-subdomain.workers.dev/reviews') %}
+{% set rf_nota_minima = settings.gmb_reviews_nota_minima | default('1') %}
+{% set rf_filtro_conteudo = settings.gmb_reviews_filtro_conteudo | default('com_texto_e_midia') %}
+{% set rf_modo_midia = settings.gmb_reviews_modo_midia | default('cards_e_modal') %}
+{% set rf_ordenacao = settings.gmb_reviews_ordenacao | default('recent') %}
+{% set rf_limite = settings.gmb_reviews_limite | default('0') %}
+{% set rf_palavras_excluidas = settings.gmb_reviews_palavras_excluidas | default('') %}
+{% set rf_exibir_cabecalho = settings.gmb_reviews_exibir_cabecalho == '1' ? '1' : '0' %}
+{% set rf_exibir_selo = settings.gmb_reviews_exibir_selo_verificado == '1' ? '1' : '0' %}
+{% set rf_exibir_resposta = settings.gmb_reviews_exibir_resposta == '1' ? '1' : '0' %}
+{% set rf_exibir_filtro_midia = settings.gmb_reviews_exibir_filtro_midia == '1' ? '1' : '0' %}
+{% set rf_exibir_botao_avaliar = settings.gmb_reviews_exibir_botao_avaliar == '1' ? '1' : '0' %}
+{% set rf_link_perfil = settings.gmb_reviews_link_perfil | default('') %}
+{% set rf_link_avaliar = settings.gmb_reviews_link_avaliar | default('') %}
+
+<style>
+    .rf-gmb-section {
+        --rf-gmb-bg-secao: {{ settings.gmb_reviews_cor_fundo_secao | default('#ffffff') }};
+        --rf-gmb-bg-card: {{ settings.gmb_reviews_cor_fundo_card | default('#f8f9fa') }};
+        --rf-gmb-borda-card: {{ settings.gmb_reviews_cor_borda_card | default('#eeeeee') }};
+        --rf-gmb-cor-nome: {{ settings.gmb_reviews_cor_texto_nome | default('#111111') }};
+        --rf-gmb-cor-data: {{ settings.gmb_reviews_cor_texto_data | default('#777777') }};
+        --rf-gmb-cor-texto: {{ settings.gmb_reviews_cor_texto_comentario | default('#222222') }};
+        --rf-gmb-cor-estrelas: {{ settings.gmb_reviews_cor_estrelas | default('#fbbc05') }};
+        --rf-gmb-cor-link: {{ settings.gmb_reviews_cor_link | default('#1976d2') }};
+        background-color: var(--rf-gmb-bg-secao);
+        padding: 40px 0 36px;
+        width: 100%;
+    }
+
+    .rf-gmb-section .rf-gmb-container {
+        max-width: 1340px;
+        margin: 0 auto;
+        padding: 0 15px;
+        box-sizing: border-box;
+    }
+
+    .rf-gmb-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        text-decoration: none;
+    }
+
+    .rf-gmb-header-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .rf-gmb-header-link:hover {
+        opacity: 0.85;
+    }
+
+    .rf-gmb-score {
+        font-size: 26px;
+        font-weight: 700;
+        color: #111111;
+        line-height: 1;
+    }
+
+    .rf-gmb-header-stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .rf-gmb-total {
+        font-size: 14px;
+        font-weight: 400;
+        color: #757575;
+    }
+
+    .rf-gmb-rate-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background-color: #e8f0fe;
+        color: #1967d2;
+        border: 1px solid #d2e3fc;
+        border-radius: 999px;
+        padding: 7px 15px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .rf-gmb-rate-btn:hover {
+        background-color: #d2e3fc;
+        border-color: #aecbfa;
+        color: #174ea6;
+        transform: translateY(-1px);
+    }
+
+    .rf-gmb-filters {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .rf-gmb-filter-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #ffffff;
+        color: #3c4043;
+        border: 1px solid #dadce0;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rf-gmb-filter-btn:hover {
+        background-color: #f8f9fa;
+        border-color: #c6c9cc;
+    }
+
+    .rf-gmb-filter-btn.active {
+        background-color: #e8f0fe;
+        color: #1967d2;
+        border-color: #d2e3fc;
+    }
+
+    .rf-gmb-carousel-box {
+        position: relative;
+        padding: 0 44px;
+    }
+
+    .rf-gmb-swiper {
+        overflow: hidden;
+        padding: 4px 2px 8px;
+    }
+
+    .rf-gmb-swiper .swiper-wrapper {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .rf-gmb-swiper .swiper-slide {
+        height: auto;
+        display: flex;
+    }
+
+    .rf-gmb-card {
+        background-color: var(--rf-gmb-bg-card);
+        border: 1px solid var(--rf-gmb-borda-card);
+        border-radius: 12px;
+        padding: 20px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .rf-gmb-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+    }
+
+    .rf-gmb-card-top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .rf-gmb-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+    }
+
+    .rf-gmb-avatar-fallback {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+        user-select: none;
+    }
+
+    .rf-gmb-author-meta {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .rf-gmb-author-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .rf-gmb-author-name {
+        color: var(--rf-gmb-cor-nome);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .rf-gmb-verified {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .rf-gmb-date {
+        color: var(--rf-gmb-cor-data);
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .rf-gmb-card-stars {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-bottom: 10px;
+    }
+
+    /* Cards sem foto aproveitam o espaço vertical até 11 linhas */
+    .rf-gmb-comment {
+        color: var(--rf-gmb-cor-texto);
+        font-size: 14px;
+        line-height: 1.48;
+        display: -webkit-box;
+        -webkit-line-clamp: 11;
+        line-clamp: 11;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+        white-space: pre-line;
+        margin: 0;
+    }
+
+    /* Cards com fotos mantêm 4 linhas para não espremer as mídias */
+    .rf-gmb-card.rf-gmb-has-media .rf-gmb-comment {
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
+    }
+
+    .rf-gmb-readmore-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        margin-top: 8px;
+        color: var(--rf-gmb-cor-link);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        align-self: flex-start;
+        display: none;
+        font-family: inherit;
+    }
+
+    .rf-gmb-readmore-btn:hover {
+        text-decoration: underline;
+    }
+
+    .rf-gmb-nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background-color: rgba(0, 0, 0, 0.55);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .rf-gmb-nav-btn:hover {
+        background-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .rf-gmb-nav-btn.swiper-button-disabled {
+        opacity: 0.25;
+        cursor: default;
+    }
+
+    .rf-gmb-prev {
+        left: 0;
+    }
+
+    .rf-gmb-next {
+        right: 0;
+    }
+
+    .rf-gmb-pagination {
+        display: block;
+        text-align: center;
+        margin: 18px auto 0 !important;
+        position: relative;
+        overflow: hidden;
+        white-space: nowrap;
+        min-height: 14px;
+    }
+
+    .rf-gmb-pagination .swiper-pagination-bullet {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #cccccc;
+        opacity: 1;
+        cursor: pointer;
+        margin: 0 4px !important;
+        transition: transform 0.2s ease, background-color 0.2s ease, left 0.2s ease;
+    }
+
+    .rf-gmb-pagination .swiper-pagination-bullet-active {
+        background-color: #222222;
+    }
+
+    /* Modal Leia Mais */
+    .rf-gmb-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(2px);
+        z-index: 999999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .rf-gmb-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .rf-gmb-modal-dialog {
+        background-color: #ffffff;
+        border-radius: 14px;
+        max-width: 540px;
+        width: 100%;
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 24px;
+        position: relative;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+        box-sizing: border-box;
+    }
+
+    .rf-gmb-modal-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        background: none;
+        border: none;
+        font-size: 26px;
+        line-height: 1;
+        color: #777777;
+        cursor: pointer;
+    }
+
+    .rf-gmb-modal-close:hover {
+        color: #111111;
+    }
+
+    .rf-gmb-modal-body-text {
+        color: #222222;
+        font-size: 15px;
+        line-height: 1.6;
+        white-space: pre-line;
+        margin-top: 12px;
+    }
+
+    .rf-gmb-modal-reply {
+        margin-top: 16px;
+        padding: 12px 14px;
+        background-color: #f4f6f8;
+        border-left: 3px solid var(--rf-gmb-cor-link, #1976d2);
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #333333;
+    }
+
+    .rf-gmb-modal-reply-title {
+        font-weight: 700;
+        margin-bottom: 4px;
+        color: #111111;
+    }
+
+    .rf-gmb-media-grid {
+        display: grid;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 12px;
+    }
+
+    .rf-gmb-media-grid.rf-gmb-media-1 {
+        grid-template-columns: 1fr;
+    }
+
+    .rf-gmb-media-grid.rf-gmb-media-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .rf-gmb-media-grid.rf-gmb-media-3 {
+        grid-template-columns: 1.35fr 1fr;
+        grid-template-rows: 86px 86px;
+    }
+
+    .rf-gmb-media-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        background-color: #eceff1;
+        height: 165px;
+        cursor: pointer;
+    }
+
+    .rf-gmb-media-grid.rf-gmb-media-3 .rf-gmb-media-item {
+        height: 100%;
+    }
+
+    .rf-gmb-media-grid.rf-gmb-media-3 .rf-gmb-media-item:first-child {
+        grid-row: span 2;
+    }
+
+    .rf-gmb-media-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.25s ease;
+    }
+
+    .rf-gmb-media-item:hover img {
+        transform: scale(1.04);
+    }
+
+    .rf-gmb-media-overlay {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.45);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 700;
+        pointer-events: none;
+    }
+
+    .rf-gmb-video-play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background-color: rgba(0, 0, 0, 0.62);
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .rf-gmb-media-item:hover .rf-gmb-video-play {
+        transform: translate(-50%, -50%) scale(1.08);
+        background-color: rgba(0, 0, 0, 0.8);
+    }
+
+    .rf-gmb-modal-media-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .rf-gmb-modal-media-list img,
+    .rf-gmb-modal-media-list video {
+        width: 100%;
+        max-height: 360px;
+        object-fit: contain;
+        border-radius: 8px;
+        background-color: #111111;
+        display: block;
+    }
+
+    @media (max-width: 767px) {
+        .rf-gmb-section {
+            padding: 26px 0 24px;
+        }
+        .rf-gmb-carousel-box {
+            padding: 0 6px;
+        }
+        .rf-gmb-nav-btn {
+            display: none;
+        }
+        .rf-gmb-score {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<section id="rf-gmb-reviews-section" class="rf-gmb-section" style="display: none;">
+    <div class="rf-gmb-container">
+        <div id="rf-gmb-header-container"></div>
+        <div id="rf-gmb-filters-container"></div>
+
+        <div class="rf-gmb-carousel-box">
+            <button type="button" class="rf-gmb-nav-btn rf-gmb-prev" aria-label="Avaliação anterior">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+
+            <div class="swiper-container rf-gmb-swiper" id="rf-gmb-swiper">
+                <div class="swiper-wrapper" id="rf-gmb-swiper-wrapper"></div>
+            </div>
+
+            <button type="button" class="rf-gmb-nav-btn rf-gmb-next" aria-label="Próxima avaliação">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+        </div>
+
+        <div class="rf-gmb-pagination" id="rf-gmb-pagination"></div>
+    </div>
+</section>
+
+<div id="rf-gmb-modal" class="rf-gmb-modal-overlay" aria-hidden="true">
+    <div class="rf-gmb-modal-dialog" role="dialog" aria-modal="true">
+        <button type="button" class="rf-gmb-modal-close" id="rf-gmb-modal-close" aria-label="Fechar">×</button>
+        <div id="rf-gmb-modal-body"></div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const CONFIG_GMB_WIDGET = {
+        worker_url: "{{ rf_worker_url | escape('js') }}",
+        nota_minima: "{{ rf_nota_minima | escape('js') }}",
+        filtro_conteudo: "{{ rf_filtro_conteudo | escape('js') }}",
+        modo_midia: "{{ rf_modo_midia | escape('js') }}",
+        ordenacao: "{{ rf_ordenacao | escape('js') }}",
+        limite: "{{ rf_limite | escape('js') }}",
+        palavras_excluidas: "{{ rf_palavras_excluidas | escape('js') }}",
+        exibir_cabecalho: "{{ rf_exibir_cabecalho | escape('js') }}" === "1",
+        exibir_selo: "{{ rf_exibir_selo | escape('js') }}" === "1",
+        exibir_resposta: "{{ rf_exibir_resposta | escape('js') }}" === "1",
+        exibir_filtro_midia: "{{ rf_exibir_filtro_midia | escape('js') }}" === "1",
+        exibir_botao_avaliar: "{{ rf_exibir_botao_avaliar | escape('js') }}" === "1",
+        link_perfil: "{{ rf_link_perfil | escape('js') }}",
+        link_avaliar: "{{ rf_link_avaliar | escape('js') }}"
+    };
+
+    function rf_gmb_mapear_filtro_conteudo(filtro_conteudo) {
+        if (filtro_conteudo === "somente_fotos") {
+            return { only_text: "0", only_photos: "1" };
+        }
+        if (filtro_conteudo === "somente_texto") {
+            return { only_text: "1", only_photos: "none" };
+        }
+        if (filtro_conteudo === "todas") {
+            return { only_text: "0", only_photos: "0" };
+        }
+        return { only_text: "1", only_photos: "0" };
+    }
+
+    const CORES_AVATAR_GMB = ["#1a73e8", "#0f9d58", "#e65100", "#8e24aa", "#00897b", "#c62828"];
+    const MAX_TENTATIVAS_SWIPER = 80;
+    const INTERVALO_SWIPER_MS = 120;
+
+    let rf_gmb_swiper_instancia = null;
+    let rf_gmb_todas_avaliacoes = [];
+    let rf_gmb_filtro_atual = "all";
+
+    function rf_gmb_formatar_tempo_relativo(data_iso) {
+        const ts_data = Date.parse(data_iso || "");
+        if (isNaN(ts_data)) {
+            return "recentemente";
+        }
+        const diff_dias = Math.max(0, Math.floor((Date.now() - ts_data) / 86400000));
+        if (diff_dias === 0) return "hoje";
+        if (diff_dias === 1) return "h\u00e1 1 dia";
+        if (diff_dias < 30) return "h\u00e1 " + diff_dias + " dias";
+        const diff_meses = Math.floor(diff_dias / 30);
+        if (diff_meses === 1) return "h\u00e1 1 m\u00eas";
+        if (diff_meses < 12) return "h\u00e1 " + diff_meses + " meses";
+        const diff_anos = Math.floor(diff_dias / 365);
+        return diff_anos === 1 ? "h\u00e1 1 ano" : "h\u00e1 " + diff_anos + " anos";
+    }
+
+    function rf_gmb_cor_avatar_por_nome(nome) {
+        const texto = String(nome || "C");
+        let soma_codigos = 0;
+        for (let i = 0; i < texto.length; i += 1) {
+            soma_codigos += texto.charCodeAt(i);
+        }
+        return CORES_AVATAR_GMB[soma_codigos % CORES_AVATAR_GMB.length];
+    }
+
+    function rf_gmb_criar_svg_google() {
+        const span_el = document.createElement("span");
+        span_el.style.display = "inline-flex";
+        span_el.innerHTML = '<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+        return span_el;
+    }
+
+    function rf_gmb_criar_svg_verificado() {
+        const span_el = document.createElement("span");
+        span_el.className = "rf-gmb-verified";
+        span_el.title = "Avalia\u00e7\u00e3o publicada no Google";
+        span_el.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#1a73e8" aria-hidden="true"><path d="M12 2l2.39 1.72 2.92-.39 1.07 2.75 2.75 1.07-.39 2.92L22 12l-1.72 2.39.39 2.92-2.75 1.07-1.07 2.75-2.92-.39L12 22l-2.39-1.72-2.92.39-1.07-2.75-2.75-1.07.39-2.92L2 12l1.72-2.39-.39-2.92 2.75-1.07 1.07-2.75 2.92.39L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>';
+        return span_el;
+    }
+
+    function rf_gmb_criar_bloco_estrelas(nota_valor, tamanho_px) {
+        const container_estrelas = document.createElement("div");
+        container_estrelas.style.display = "inline-flex";
+        container_estrelas.style.alignItems = "center";
+        container_estrelas.style.gap = "2px";
+
+        const nota_num = Number(nota_valor || 0);
+        const id_unico_prefixo = "rf_star_" + Math.random().toString(36).slice(2, 8);
+
+        for (let pos = 1; pos <= 5; pos += 1) {
+            const preenchimento = Math.max(0, Math.min(1, nota_num - (pos - 1)));
+            const span_estrela = document.createElement("span");
+            span_estrela.style.display = "inline-flex";
+
+            if (preenchimento >= 0.95) {
+                span_estrela.innerHTML = `<svg width="${tamanho_px}" height="${tamanho_px}" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--rf-gmb-cor-estrelas, #fbbc05)" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+            } else if (preenchimento <= 0.05) {
+                span_estrela.innerHTML = `<svg width="${tamanho_px}" height="${tamanho_px}" viewBox="0 0 24 24" aria-hidden="true"><path fill="#dcdcdc" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+            } else {
+                const porcentagem = Math.round(preenchimento * 100);
+                const id_grad = id_unico_prefixo + "_" + pos;
+                span_estrela.innerHTML = `<svg width="${tamanho_px}" height="${tamanho_px}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${id_grad}"><stop offset="${porcentagem}%" stop-color="var(--rf-gmb-cor-estrelas, #fbbc05)"/><stop offset="${porcentagem}%" stop-color="#dcdcdc"/></linearGradient></defs><path fill="url(#${id_grad})" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+            }
+
+            container_estrelas.appendChild(span_estrela);
+        }
+
+        return container_estrelas;
+    }
+
+    function rf_gmb_criar_elemento_avatar(nome_autor, url_foto) {
+        const wrapper_avatar = document.createElement("div");
+        wrapper_avatar.style.position = "relative";
+        wrapper_avatar.style.flexShrink = "0";
+
+        const fallback_el = document.createElement("div");
+        fallback_el.className = "rf-gmb-avatar-fallback";
+        fallback_el.style.backgroundColor = rf_gmb_cor_avatar_por_nome(nome_autor);
+        fallback_el.textContent = String(nome_autor || "C").trim().charAt(0).toUpperCase() || "C";
+
+        if (url_foto) {
+            const img_el = document.createElement("img");
+            img_el.className = "rf-gmb-avatar";
+            img_el.src = url_foto;
+            img_el.alt = nome_autor || "Cliente Google";
+            img_el.loading = "lazy";
+            img_el.referrerPolicy = "no-referrer";
+            fallback_el.style.display = "none";
+
+            img_el.addEventListener("error", function() {
+                img_el.style.display = "none";
+                fallback_el.style.display = "flex";
+            });
+
+            wrapper_avatar.appendChild(img_el);
+        }
+
+        wrapper_avatar.appendChild(fallback_el);
+        return wrapper_avatar;
+    }
+
+    function rf_gmb_criar_elemento_midias(item_review) {
+        if (CONFIG_GMB_WIDGET.modo_midia !== "cards_e_modal") {
+            return null;
+        }
+        const lista_midias = Array.isArray(item_review.midias) ? item_review.midias : [];
+        if (lista_midias.length === 0) {
+            return null;
+        }
+
+        const qtd_total = lista_midias.length;
+        const qtd_exibir = Math.min(qtd_total, 3);
+        const grid_el = document.createElement("div");
+        grid_el.className = "rf-gmb-media-grid " + (qtd_exibir === 1 ? "rf-gmb-media-1" : (qtd_exibir === 2 ? "rf-gmb-media-2" : "rf-gmb-media-3"));
+
+        for (let idx = 0; idx < qtd_exibir; idx += 1) {
+            const midia_item = lista_midias[idx];
+            if (!midia_item || !midia_item.thumbnail_url) {
+                continue;
+            }
+
+            const box_item = document.createElement("div");
+            box_item.className = "rf-gmb-media-item";
+            box_item.addEventListener("click", function() {
+                rf_gmb_abrir_modal_review(item_review);
+            });
+
+            const img_thumb = document.createElement("img");
+            img_thumb.src = midia_item.thumbnail_url;
+            img_thumb.alt = "Foto da avalia\u00e7\u00e3o de " + (item_review.autor_nome || "cliente");
+            img_thumb.loading = "lazy";
+            img_thumb.referrerPolicy = "no-referrer";
+            img_thumb.addEventListener("error", function() {
+                box_item.style.display = "none";
+            });
+
+            box_item.appendChild(img_thumb);
+
+            const extras_restantes = qtd_total - 3;
+            if (idx === 2 && extras_restantes > 0) {
+                const overlay_mais = document.createElement("div");
+                overlay_mais.className = "rf-gmb-media-overlay";
+                overlay_mais.textContent = "+" + extras_restantes;
+                box_item.appendChild(overlay_mais);
+            } else if (midia_item.video_url) {
+                const overlay_play = document.createElement("div");
+                overlay_play.className = "rf-gmb-video-play";
+                overlay_play.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+                box_item.appendChild(overlay_play);
+            }
+
+            grid_el.appendChild(box_item);
+        }
+
+        return grid_el.children.length > 0 ? grid_el : null;
+    }
+
+    function rf_gmb_fechar_modal_review() {
+        const modal_el = document.getElementById("rf-gmb-modal");
+        if (modal_el) {
+            const videos_ativos = modal_el.querySelectorAll("video");
+            videos_ativos.forEach(function(video_el) {
+                video_el.pause();
+            });
+            modal_el.classList.remove("active");
+            modal_el.setAttribute("aria-hidden", "true");
+        }
+    }
+
+    function rf_gmb_abrir_modal_review(item_review) {
+        const modal_el = document.getElementById("rf-gmb-modal");
+        const corpo_modal = document.getElementById("rf-gmb-modal-body");
+        if (!modal_el || !corpo_modal) {
+            return;
+        }
+
+        corpo_modal.innerHTML = "";
+
+        const topo_card = document.createElement("div");
+        topo_card.className = "rf-gmb-card-top";
+        topo_card.appendChild(rf_gmb_criar_elemento_avatar(item_review.autor_nome, item_review.autor_foto));
+
+        const info_autor = document.createElement("div");
+        info_autor.className = "rf-gmb-author-meta";
+
+        const linha_nome = document.createElement("div");
+        linha_nome.className = "rf-gmb-author-row";
+
+        const span_nome = document.createElement("span");
+        span_nome.className = "rf-gmb-author-name";
+        span_nome.style.color = "#111111";
+        span_nome.textContent = item_review.autor_nome || "Cliente Google";
+        linha_nome.appendChild(span_nome);
+
+        if (CONFIG_GMB_WIDGET.exibir_selo) {
+            linha_nome.appendChild(rf_gmb_criar_svg_verificado());
+        }
+
+        const div_data = document.createElement("div");
+        div_data.className = "rf-gmb-date";
+        div_data.style.color = "#777777";
+        div_data.textContent = rf_gmb_formatar_tempo_relativo(item_review.criado_em);
+
+        info_autor.appendChild(linha_nome);
+        info_autor.appendChild(div_data);
+        topo_card.appendChild(info_autor);
+
+        const estrelas_modal = rf_gmb_criar_bloco_estrelas(item_review.nota || 5, 18);
+        estrelas_modal.style.marginBottom = "4px";
+
+        const texto_completo = document.createElement("div");
+        texto_completo.className = "rf-gmb-modal-body-text";
+        texto_completo.textContent = item_review.comentario || "";
+
+        corpo_modal.appendChild(topo_card);
+        corpo_modal.appendChild(estrelas_modal);
+        corpo_modal.appendChild(texto_completo);
+
+        const lista_midias = Array.isArray(item_review.midias) ? item_review.midias : [];
+        if (CONFIG_GMB_WIDGET.modo_midia !== "ocultar" && lista_midias.length > 0) {
+            const lista_midias_el = document.createElement("div");
+            lista_midias_el.className = "rf-gmb-modal-media-list";
+
+            lista_midias.forEach(function(midia_item) {
+                if (!midia_item) return;
+
+                if (midia_item.video_url) {
+                    const video_el = document.createElement("video");
+                    video_el.src = midia_item.video_url;
+                    if (midia_item.thumbnail_url) {
+                        video_el.poster = midia_item.thumbnail_url;
+                    }
+                    video_el.controls = true;
+                    video_el.preload = "metadata";
+                    lista_midias_el.appendChild(video_el);
+                } else if (midia_item.thumbnail_url) {
+                    const img_el = document.createElement("img");
+                    img_el.src = midia_item.thumbnail_url;
+                    img_el.alt = "Foto da avalia\u00e7\u00e3o de " + (item_review.autor_nome || "cliente");
+                    img_el.loading = "lazy";
+                    img_el.referrerPolicy = "no-referrer";
+                    lista_midias_el.appendChild(img_el);
+                }
+            });
+
+            if (lista_midias_el.children.length > 0) {
+                corpo_modal.appendChild(lista_midias_el);
+            }
+        }
+
+        if (CONFIG_GMB_WIDGET.exibir_resposta && item_review.resposta_proprietario && item_review.resposta_proprietario.comentario) {
+            const box_resposta = document.createElement("div");
+            box_resposta.className = "rf-gmb-modal-reply";
+
+            const titulo_resposta = document.createElement("div");
+            titulo_resposta.className = "rf-gmb-modal-reply-title";
+            titulo_resposta.textContent = "Resposta do propriet\u00e1rio";
+
+            const texto_resposta = document.createElement("div");
+            texto_resposta.textContent = item_review.resposta_proprietario.comentario;
+
+            box_resposta.appendChild(titulo_resposta);
+            box_resposta.appendChild(texto_resposta);
+            corpo_modal.appendChild(box_resposta);
+        }
+
+        modal_el.classList.add("active");
+        modal_el.setAttribute("aria-hidden", "false");
+    }
+
+    function rf_gmb_iniciar_swiper(tentativa_atual) {
+        if (typeof window.Swiper !== "undefined") {
+            if (rf_gmb_swiper_instancia && typeof rf_gmb_swiper_instancia.destroy === "function") {
+                rf_gmb_swiper_instancia.destroy(true, true);
+                rf_gmb_swiper_instancia = null;
+            }
+
+            rf_gmb_swiper_instancia = new window.Swiper("#rf-gmb-swiper", {
+                slidesPerView: 1,
+                slidesPerGroup: 1,
+                spaceBetween: 14,
+                watchOverflow: true,
+                navigation: {
+                    nextEl: "#rf-gmb-reviews-section .rf-gmb-next",
+                    prevEl: "#rf-gmb-reviews-section .rf-gmb-prev"
+                },
+                pagination: {
+                    el: "#rf-gmb-pagination",
+                    clickable: true,
+                    dynamicBullets: true,
+                    dynamicMainBullets: 5
+                },
+                breakpoints: {
+                    640: {
+                        slidesPerView: 2,
+                        slidesPerGroup: 2,
+                        spaceBetween: 16
+                    },
+                    960: {
+                        slidesPerView: 3,
+                        slidesPerGroup: 3,
+                        spaceBetween: 16
+                    },
+                    1200: {
+                        slidesPerView: 4,
+                        slidesPerGroup: 4,
+                        spaceBetween: 18
+                    }
+                }
+            });
+            return;
+        }
+
+        if (tentativa_atual < MAX_TENTATIVAS_SWIPER) {
+            setTimeout(function() {
+                rf_gmb_iniciar_swiper(tentativa_atual + 1);
+            }, INTERVALO_SWIPER_MS);
+        }
+    }
+
+    function rf_gmb_renderizar_slides(lista_exibir) {
+        const wrapper_slides = document.getElementById("rf-gmb-swiper-wrapper");
+        if (!wrapper_slides) {
+            return;
+        }
+
+        wrapper_slides.innerHTML = "";
+        const lista_botoes_leia_mais = [];
+
+        lista_exibir.forEach(function(item_review) {
+            const slide_el = document.createElement("div");
+            slide_el.className = "swiper-slide";
+
+            const card_el = document.createElement("article");
+            card_el.className = "rf-gmb-card";
+
+            const topo_card = document.createElement("div");
+            topo_card.className = "rf-gmb-card-top";
+            topo_card.appendChild(rf_gmb_criar_elemento_avatar(item_review.autor_nome, item_review.autor_foto));
+
+            const meta_autor = document.createElement("div");
+            meta_autor.className = "rf-gmb-author-meta";
+
+            const linha_nome = document.createElement("div");
+            linha_nome.className = "rf-gmb-author-row";
+
+            const nome_el = document.createElement("span");
+            nome_el.className = "rf-gmb-author-name";
+            nome_el.textContent = item_review.autor_nome || "Cliente Google";
+            linha_nome.appendChild(nome_el);
+
+            if (CONFIG_GMB_WIDGET.exibir_selo) {
+                linha_nome.appendChild(rf_gmb_criar_svg_verificado());
+            }
+
+            const data_el = document.createElement("div");
+            data_el.className = "rf-gmb-date";
+            data_el.textContent = rf_gmb_formatar_tempo_relativo(item_review.criado_em);
+
+            meta_autor.appendChild(linha_nome);
+            meta_autor.appendChild(data_el);
+            topo_card.appendChild(meta_autor);
+
+            const estrelas_card = rf_gmb_criar_bloco_estrelas(item_review.nota || 5, 16);
+            estrelas_card.className = "rf-gmb-card-stars";
+
+            const texto_el = document.createElement("p");
+            texto_el.className = "rf-gmb-comment";
+            texto_el.textContent = item_review.comentario || "";
+
+            const btn_leia_mais = document.createElement("button");
+            btn_leia_mais.type = "button";
+            btn_leia_mais.className = "rf-gmb-readmore-btn";
+            btn_leia_mais.textContent = "Leia mais";
+            btn_leia_mais.addEventListener("click", function() {
+                rf_gmb_abrir_modal_review(item_review);
+            });
+
+            card_el.appendChild(topo_card);
+            card_el.appendChild(estrelas_card);
+            card_el.appendChild(texto_el);
+            card_el.appendChild(btn_leia_mais);
+
+            const midias_el = rf_gmb_criar_elemento_midias(item_review);
+            if (midias_el) {
+                card_el.classList.add("rf-gmb-has-media");
+                card_el.appendChild(midias_el);
+            }
+
+            slide_el.appendChild(card_el);
+            wrapper_slides.appendChild(slide_el);
+
+            lista_botoes_leia_mais.push({
+                texto_el: texto_el,
+                btn_el: btn_leia_mais,
+                tem_midias_ocultas: CONFIG_GMB_WIDGET.modo_midia === "somente_modal" && Array.isArray(item_review.midias) && item_review.midias.length > 0
+            });
+        });
+
+        rf_gmb_iniciar_swiper(0);
+
+        requestAnimationFrame(function() {
+            lista_botoes_leia_mais.forEach(function(registro) {
+                if (registro.tem_midias_ocultas || registro.texto_el.scrollHeight > registro.texto_el.clientHeight + 3) {
+                    registro.btn_el.style.display = "inline-block";
+                }
+            });
+        });
+    }
+
+    function rf_gmb_renderizar_filtros() {
+        const filtros_container = document.getElementById("rf-gmb-filters-container");
+        if (!filtros_container) {
+            return;
+        }
+
+        filtros_container.innerHTML = "";
+
+        const lista_com_midia = rf_gmb_todas_avaliacoes.filter(function(item) {
+            return Array.isArray(item.midias) && item.midias.length > 0;
+        });
+        const lista_sem_midia = rf_gmb_todas_avaliacoes.filter(function(item) {
+            return !Array.isArray(item.midias) || item.midias.length === 0;
+        });
+
+        if (
+            !CONFIG_GMB_WIDGET.exibir_filtro_midia ||
+            CONFIG_GMB_WIDGET.filtro_conteudo === "somente_fotos" ||
+            CONFIG_GMB_WIDGET.filtro_conteudo === "somente_texto" ||
+            lista_com_midia.length === 0
+        ) {
+            return;
+        }
+
+        const box_filtros = document.createElement("div");
+        box_filtros.className = "rf-gmb-filters";
+
+        const btn_tudo = document.createElement("button");
+        btn_tudo.type = "button";
+        btn_tudo.className = "rf-gmb-filter-btn" + (rf_gmb_filtro_atual === "all" ? " active" : "");
+        btn_tudo.textContent = "Tudo (" + rf_gmb_todas_avaliacoes.length + ")";
+
+        const btn_anexos = document.createElement("button");
+        btn_anexos.type = "button";
+        btn_anexos.className = "rf-gmb-filter-btn" + (rf_gmb_filtro_atual === "media" ? " active" : "");
+        btn_anexos.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg><span>Com fotos e v\u00eddeos (' + lista_com_midia.length + ')</span>';
+
+        const btn_texto = lista_sem_midia.length > 0 ? document.createElement("button") : null;
+        if (btn_texto) {
+            btn_texto.type = "button";
+            btn_texto.className = "rf-gmb-filter-btn" + (rf_gmb_filtro_atual === "text" ? " active" : "");
+            btn_texto.textContent = "Apenas texto (" + lista_sem_midia.length + ")";
+        }
+
+        const ativar_filtro = function(tipo, lista_alvo, botao_ativo) {
+            if (rf_gmb_filtro_atual === tipo) return;
+            rf_gmb_filtro_atual = tipo;
+            [btn_tudo, btn_anexos, btn_texto].forEach(function(b) {
+                if (b) b.classList.remove("active");
+            });
+            botao_ativo.classList.add("active");
+            rf_gmb_renderizar_slides(lista_alvo);
+        };
+
+        btn_tudo.addEventListener("click", function() {
+            ativar_filtro("all", rf_gmb_todas_avaliacoes, btn_tudo);
+        });
+
+        btn_anexos.addEventListener("click", function() {
+            ativar_filtro("media", lista_com_midia, btn_anexos);
+        });
+
+        box_filtros.appendChild(btn_tudo);
+        box_filtros.appendChild(btn_anexos);
+
+        if (btn_texto) {
+            btn_texto.addEventListener("click", function() {
+                ativar_filtro("text", lista_sem_midia, btn_texto);
+            });
+            box_filtros.appendChild(btn_texto);
+        }
+
+        filtros_container.appendChild(box_filtros);
+    }
+
+    function rf_gmb_renderizar_widget(dados_api) {
+        const secao_el = document.getElementById("rf-gmb-reviews-section");
+        const header_container = document.getElementById("rf-gmb-header-container");
+
+        if (!secao_el || !header_container) {
+            return;
+        }
+
+        rf_gmb_todas_avaliacoes = Array.isArray(dados_api.avaliacoes) ? dados_api.avaliacoes : [];
+        if (rf_gmb_todas_avaliacoes.length === 0) {
+            return;
+        }
+
+        header_container.innerHTML = "";
+        if (CONFIG_GMB_WIDGET.exibir_cabecalho) {
+            const div_header = document.createElement("div");
+            div_header.className = "rf-gmb-header";
+
+            const alvo_header = CONFIG_GMB_WIDGET.link_perfil
+                ? document.createElement("a")
+                : document.createElement("div");
+
+            alvo_header.className = "rf-gmb-header-link";
+            if (CONFIG_GMB_WIDGET.link_perfil) {
+                alvo_header.href = CONFIG_GMB_WIDGET.link_perfil;
+                alvo_header.target = "_blank";
+                alvo_header.rel = "noopener noreferrer";
+            }
+
+            const nota_media_num = Number(dados_api.nota_media || 0);
+            const span_nota = document.createElement("span");
+            span_nota.className = "rf-gmb-score";
+            span_nota.textContent = nota_media_num.toFixed(1).replace(".", ",");
+
+            const estrelas_header = rf_gmb_criar_bloco_estrelas(nota_media_num, 22);
+            estrelas_header.className = "rf-gmb-header-stars";
+
+            const span_total = document.createElement("span");
+            span_total.className = "rf-gmb-total";
+            span_total.textContent = "(" + Number(dados_api.total_avaliacoes || rf_gmb_todas_avaliacoes.length) + ")";
+
+            alvo_header.appendChild(rf_gmb_criar_svg_google());
+            alvo_header.appendChild(span_nota);
+            alvo_header.appendChild(estrelas_header);
+            alvo_header.appendChild(span_total);
+            div_header.appendChild(alvo_header);
+
+            const url_destino_avaliar = CONFIG_GMB_WIDGET.link_avaliar || CONFIG_GMB_WIDGET.link_perfil;
+            if (CONFIG_GMB_WIDGET.exibir_botao_avaliar && url_destino_avaliar) {
+                const btn_avaliar = document.createElement("a");
+                btn_avaliar.className = "rf-gmb-rate-btn";
+                btn_avaliar.href = url_destino_avaliar;
+                btn_avaliar.target = "_blank";
+                btn_avaliar.rel = "noopener noreferrer";
+                btn_avaliar.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-3.11 10.22-1.88 1.63.56 2.43c.11.48-.41.86-.83.6L12 15.6l-2.74 1.28c-.42.26-.94-.12-.83-.6l.56-2.43-1.88-1.63c-.37-.32-.17-.93.32-.97l2.49-.21.97-2.29c.19-.45.83-.45 1.02 0l.97 2.29 2.49.21c.49.04.69.65.32.97z"/></svg><span>Avaliar</span>';
+                div_header.appendChild(btn_avaliar);
+            }
+
+            header_container.appendChild(div_header);
+        }
+
+        rf_gmb_filtro_atual = "all";
+        secao_el.style.display = "block";
+        rf_gmb_renderizar_filtros();
+        rf_gmb_renderizar_slides(rf_gmb_todas_avaliacoes);
+    }
+
+    async function rf_gmb_carregar_avaliacoes() {
+        try {
+            const mapa_api = rf_gmb_mapear_filtro_conteudo(CONFIG_GMB_WIDGET.filtro_conteudo);
+            const url_endpoint = new URL(CONFIG_GMB_WIDGET.worker_url);
+            url_endpoint.searchParams.set("min_rating", CONFIG_GMB_WIDGET.nota_minima);
+            url_endpoint.searchParams.set("only_text", mapa_api.only_text);
+            url_endpoint.searchParams.set("only_photos", mapa_api.only_photos);
+            url_endpoint.searchParams.set("sort", CONFIG_GMB_WIDGET.ordenacao);
+            url_endpoint.searchParams.set("limit", CONFIG_GMB_WIDGET.limite);
+            url_endpoint.searchParams.set("exclude", CONFIG_GMB_WIDGET.palavras_excluidas);
+
+            const resposta = await fetch(url_endpoint.toString(), { method: "GET" });
+            if (!resposta.ok) {
+                return;
+            }
+            const dados_json = await resposta.json();
+            rf_gmb_renderizar_widget(dados_json);
+        } catch (erro_gmb) {
+            console.error("Erro ao carregar avalia\u00e7\u00f5es do Google:", erro_gmb);
+        }
+    }
+
+    function rf_gmb_registrar_eventos_modal() {
+        const modal_el = document.getElementById("rf-gmb-modal");
+        const btn_fechar = document.getElementById("rf-gmb-modal-close");
+
+        if (btn_fechar) {
+            btn_fechar.addEventListener("click", rf_gmb_fechar_modal_review);
+        }
+
+        if (modal_el) {
+            modal_el.addEventListener("click", function(evento) {
+                if (evento.target === modal_el) {
+                    rf_gmb_fechar_modal_review();
+                }
+            });
+        }
+
+        document.addEventListener("keydown", function(evento) {
+            if (evento.key === "Escape") {
+                rf_gmb_fechar_modal_review();
+            }
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function() {
+            rf_gmb_registrar_eventos_modal();
+            rf_gmb_carregar_avaliacoes();
+        });
+    } else {
+        rf_gmb_registrar_eventos_modal();
+        rf_gmb_carregar_avaliacoes();
+    }
+})();
+</script>
